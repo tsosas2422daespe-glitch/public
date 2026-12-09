@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LINGO QUEST · Cazadores de Palabras</title>
+<meta name="claude:search" content="Juego educativo para practicar inglés: pronunciar palabras, escribirlas, elegir la palabra correcta según el contexto y armar oraciones. Tiene mapa de misiones, XP, insignias, batalla final y un panel para el docente. Parecido a una app gamificada tipo Duolingo.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#FFFBF0; --card:#FFFFFF; --ink:#1B2A4A; --soft:#44526F; --line:#E3D9BC; --tint:#FFF1C7; --goldtxt:#7A5600;
+  --red:#C0302A; --red-d:#8F1F1A; --teal:#17707A; --teal-d:#0F565E; --gold:#FFC93C; --navy:#1B2A4A;
+  --shadow:0 4px 0 rgba(27,42,74,.18);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101828;--card:#1B2640;--ink:#F6F2E6;--soft:#C5CDE0;--line:#34446A;--tint:#26345A;--goldtxt:#FFD76A;--shadow:0 4px 0 rgba(0,0,0,.4);color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#101828;--card:#1B2640;--ink:#F6F2E6;--soft:#C5CDE0;--line:#34446A;--tint:#26345A;--goldtxt:#FFD76A;--shadow:0 4px 0 rgba(0,0,0,.4);color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,sans-serif;font-size:15px;line-height:1.45;padding-bottom:50px}
+h1,h2,h3{font-family:'Baloo 2',system-ui,sans-serif;font-weight:700;margin:0;color:var(--ink)}
+button{font-family:inherit;cursor:pointer}
+.hidden{display:none!important}
+
+.topbar{background:var(--card);border-bottom:3px solid var(--ink);padding:14px 20px}
+.topbar-inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-badge{width:54px;height:54px;border-radius:14px;background:var(--gold);border:2.5px solid var(--navy);display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:var(--shadow);flex-shrink:0}
+.brand h1{font-size:24px;line-height:1.1}
+.tagline{font-size:13px;color:var(--soft);margin-top:2px}
+.view-switch{display:flex;background:var(--tint);border:2px solid var(--ink);border-radius:999px;padding:3px;gap:2px}
+.view-switch button{border:none;background:transparent;padding:8px 16px;border-radius:999px;font-family:'Baloo 2';font-weight:700;font-size:14px;color:var(--ink)}
+.view-switch button.active{background:var(--navy);color:#fff}
+.student-chip{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:5px 14px 5px 6px;box-shadow:var(--shadow)}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--teal-d);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+.student-chip select{border:none;background:var(--card);color:var(--ink);font-family:'Baloo 2';font-weight:700;font-size:15px;outline:none}
+.student-meta{font-size:12px;color:var(--soft)}
+main{max-width:1180px;margin:0 auto;padding:22px 20px 0}
+
+.stat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:26px}
+@media(max-width:980px){.stat-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.stat-grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.card-title{font-size:13px;font-weight:800;color:var(--soft);margin-bottom:10px}
+.big{font-family:'Baloo 2';font-weight:800;font-size:22px;line-height:1.1}
+.sub{font-size:12.5px;color:var(--soft);margin-top:3px}
+.flask{width:64px;height:88px;position:relative;flex-shrink:0;clip-path:polygon(38% 0,62% 0,62% 34%,92% 96%,8% 96%,38% 34%);background:var(--tint)}
+.flask-liquid{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,#FFE27A,var(--gold));transition:height .7s cubic-bezier(.4,1.4,.5,1)}
+.flask-edge{position:absolute;inset:0;clip-path:polygon(38% 0,62% 0,62% 34%,92% 96%,8% 96%,38% 34%);border:3px solid var(--ink)}
+.track{margin-top:8px;height:9px;background:var(--tint);border-radius:999px;border:1.5px solid var(--ink);overflow:hidden}
+.fill{height:100%;background:var(--gold);transition:width .5s}
+.fill.teal{background:var(--teal)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.strip{display:flex;flex-wrap:wrap;gap:6px}
+.mini{width:34px;height:34px;border-radius:50%;background:var(--tint);border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:16px}
+.mini.locked,.badge-tile.locked{opacity:.3;filter:grayscale(1)}
+.pill{display:inline-block;font-weight:800;font-size:12px;padding:5px 10px;border-radius:999px;border:2px solid var(--navy)}
+.pill.green{background:#DDF3E4;color:#14532D}.pill.yellow{background:#FFF0C2;color:#6B4A00}.pill.red{background:#FDE0DD;color:#7F1D1D}
+
+.section-head{display:flex;align-items:baseline;gap:10px;margin:32px 0 14px;flex-wrap:wrap}
+.section-head h2{font-size:21px}.section-head span{font-size:13.5px;color:var(--soft)}
+
+.trail{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:26px 18px 22px;box-shadow:var(--shadow);overflow-x:auto}
+.trail-track{display:flex;gap:6px;min-width:680px;position:relative}
+.trail-track::before{content:"";position:absolute;top:36px;left:50px;right:50px;height:4px;background:repeating-linear-gradient(90deg,var(--line) 0 10px,transparent 10px 18px)}
+.node{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;position:relative;min-width:120px;padding:0 6px}
+.circle{width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;border:3px solid var(--navy);background:#D8D2C0;color:var(--navy);box-shadow:var(--shadow);position:relative}
+.node.completed .circle{background:var(--teal-d);color:#fff;cursor:pointer}
+.node.available .circle{background:var(--gold);cursor:pointer;animation:pulse 2s infinite}
+.node.locked .circle{opacity:.55;cursor:not-allowed}
+.node.boss .circle{width:80px;height:80px;font-size:36px}
+.node.boss.available .circle{background:var(--red);color:#fff}
+@keyframes pulse{50%{box-shadow:var(--shadow),0 0 0 9px rgba(255,201,60,0)}}
+@media(prefers-reduced-motion:reduce){.node.available .circle{animation:none}}
+.check{position:absolute;bottom:-4px;right:-4px;width:24px;height:24px;border-radius:50%;background:#14532D;color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.node-label{font-family:'Baloo 2';font-weight:700;font-size:14px;line-height:1.2}
+.node-m{font-size:12.5px;color:var(--soft)}
+.node-xp{font-size:12px;font-weight:800;color:var(--goldtxt)}
+
+.badge-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+@media(max-width:900px){.badge-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.badge-grid{grid-template-columns:repeat(2,1fr)}}
+.badge-tile{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:14px 10px;text-align:center;box-shadow:var(--shadow)}
+.b-icon{font-size:30px}.b-name{font-family:'Baloo 2';font-weight:700;font-size:14px;margin-top:4px}.b-desc{font-size:12px;color:var(--soft)}
+
+.overlay{position:fixed;inset:0;background:rgba(10,18,36,.6);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--bg);color:var(--ink);border:3px solid var(--ink);border-radius:20px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto}
+.modal-head{padding:16px 20px;border-bottom:2px solid var(--line);display:flex;gap:12px;align-items:center;background:var(--tint)}
+.modal-head .m-icon{font-size:32px}.modal-head h3{font-size:19px}
+.modal-body{padding:16px 20px}
+.item{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.item .q{font-weight:800;font-size:15.5px;margin-bottom:8px}
+.ph{color:var(--soft);font-weight:600;margin:0 6px}.es{color:var(--goldtxt);font-weight:800}
+.opt{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;cursor:pointer;background:var(--card);color:var(--ink);font-weight:700}
+.opt:has(input:checked){border-color:var(--teal);background:var(--tint)}
+.mic-status{font-size:13px;font-weight:700;color:var(--soft)}.mic-status.ok{color:#14803C}.mic-status.bad{color:var(--red)}
+input[type=text],textarea{width:100%;border:2px solid var(--soft);border-radius:10px;padding:10px 12px;font:600 15px 'Nunito';background:var(--card);color:var(--ink);outline:none}
+input[type=text]:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(23,112,122,.25)}
+textarea{min-height:72px;resize:vertical}
+.btn{border:2.5px solid var(--ink);border-radius:999px;padding:10px 18px;font-family:'Baloo 2';font-weight:700;font-size:15px;box-shadow:var(--shadow);background:var(--card);color:var(--ink)}
+.btn.sm{padding:6px 12px;font-size:14px}
+.btn:hover{transform:translateY(-2px)}.btn:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.btn-primary{background:var(--teal-d);color:#fff;border-color:var(--navy)}
+.btn-warn{background:var(--gold);color:var(--navy);border-color:var(--navy)}
+.btn-block{width:100%}
+.actions{display:flex;gap:10px;margin-top:16px}
+.fb{border-radius:14px;padding:14px 16px;margin-top:14px;border:2px solid var(--navy);color:#1B2A4A}
+.fb.success{background:#DDF3E4}.fb.retry{background:#FFF0C2}
+.fb-title{font-family:'Baloo 2';font-weight:800;font-size:16px}.fb-xp{font-weight:800;margin-top:8px}
+.fb ul{margin:8px 0 0;padding-left:20px;font-weight:700}
+
+.boss{background:linear-gradient(180deg,#2A3C66,#1B2A4A);border:3px solid var(--navy);border-radius:18px;padding:24px;color:#fff}
+.boss h2{color:#fff;font-size:23px}
+.boss-story{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.35);border-radius:14px;padding:14px 16px;margin:14px 0;font-size:15px;line-height:1.6}
+.chip{display:inline-block;background:var(--gold);color:var(--navy);font-weight:800;padding:3px 12px;border-radius:999px;margin:3px 4px 3px 0}
+.chip.used{background:#7BE0A0}
+.boss textarea{background:#fff;color:#1B2A4A;border-color:#fff;min-height:110px}
+.boss .lbl{display:block;font-family:'Baloo 2';font-weight:700;color:#FFE9A8;margin:12px 0 6px}
+.boss-result{margin-top:16px;padding:14px 16px;border-radius:14px;font-weight:800;border:2px solid rgba(255,255,255,.4);color:#fff}
+.boss-result.superado{background:#176B3A}.boss-result.proceso{background:#8A5A00}.boss-result.mejora{background:#9B2620}
+
+.tgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:24px}
+@media(max-width:980px){.tgrid{grid-template-columns:repeat(3,1fr)}}
+.tstat{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:14px;text-align:center;box-shadow:var(--shadow)}
+.t-num{font-family:'Baloo 2';font-weight:800;font-size:24px;color:var(--teal)}.t-label{font-size:12px;color:var(--soft);font-weight:700}
+.table-wrap{background:var(--card);border:2px solid var(--ink);border-radius:18px;overflow-x:auto;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:720px}
+thead{background:var(--navy);color:#fff}
+th{text-align:left;padding:12px 14px;font-family:'Baloo 2';font-weight:700}
+td{padding:11px 14px;border-top:1.5px solid var(--line)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}
+.dot.green{background:#14803C}.dot.yellow{background:#E0A000}.dot.red{background:var(--red)}
+.reco{font-weight:800}.reco.green{color:#14803C}.reco.yellow{color:var(--goldtxt)}.reco.red{color:var(--red)}
+footer{max-width:1180px;margin:30px auto 0;padding:0 20px;font-size:12.5px;color:var(--soft);text-align:center}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner">
+  <div class="brand">
+    <div class="brand-badge">🗣️</div>
+    <div><h1>LINGO QUEST · Cazadores de Palabras</h1><div class="tagline">Escucha, escribe y habla inglés como un campeón.</div></div>
+  </div>
+  <div class="view-switch">
+    <button id="btnStudent" class="active">👨‍🎓 Vista Estudiante</button>
+    <button id="btnTeacher">👩‍🏫 Panel Docente</button>
+  </div>
+  <div class="student-chip" id="chip">
+    <div class="avatar" id="avatar">A</div>
+    <div><select id="studentSelect" aria-label="Estudiante"></select><div class="student-meta" id="meta"></div></div>
+  </div>
+</div></div>
+
+<main>
+<section id="viewStudent">
+  <div class="stat-grid">
+    <div class="card"><div class="card-title">⭐ Experiencia</div>
+      <div class="row"><div class="flask"><div class="flask-liquid" id="liquid"></div><div class="flask-edge"></div></div>
+      <div style="flex:1;min-width:80px"><div class="big" style="color:var(--red)" id="xpText"></div><div class="sub">XP acumulado</div><div class="track"><div class="fill" id="xpFill"></div></div></div></div></div>
+    <div class="card"><div class="card-title">🏆 Nivel</div><div class="row" style="flex-wrap:nowrap"><div style="font-size:32px" id="lvIcon"></div><div class="big" style="font-size:17px" id="lvName"></div></div></div>
+    <div class="card"><div class="card-title">🎯 Misiones</div><div class="big" style="color:var(--teal)" id="mCount"></div><div class="sub">completadas</div></div>
+    <div class="card"><div class="card-title">🏅 Insignias</div><div class="strip" id="strip"></div></div>
+    <div class="card"><div class="card-title">📈 Progreso</div><div class="row"><div class="big" style="color:var(--teal)" id="pct"></div><div id="pill"></div></div><div class="track"><div class="fill teal" id="pFill"></div></div></div>
+  </div>
+
+  <div class="section-head"><h2>🗺️ Mapa de misiones</h2><span>Toca una misión dorada para comenzar</span></div>
+  <div class="trail"><div class="trail-track" id="trail"></div></div>
+
+  <div class="section-head"><h2>🏅 Insignias del cazador de palabras</h2><span>Desbloquéalas completando retos</span></div>
+  <div class="badge-grid" id="badgeGrid"></div>
+
+  <div class="section-head"><h2>👑 Batalla de Jefe</h2><span>“Un mensaje para Sam”</span></div>
+  <div id="bossWrap"></div>
+</section>
+
+<section id="viewTeacher" class="hidden">
+  <div class="section-head" style="margin-top:6px"><h2>👩‍🏫 Panel del Docente</h2><span>Avance general de la clase</span></div>
+  <div class="tgrid" id="tStats"></div>
+  <div class="table-wrap"><table><thead><tr><th>Estudiante</th><th>Equipo</th><th>Nivel</th><th>XP</th><th>Misiones</th><th>Progreso</th><th>Estado</th><th>Recomendación ágil</th></tr></thead><tbody id="tBody"></tbody></table></div>
+</section>
+</main>
+<footer>Prototipo MVP · LINGO QUEST · Datos simulados en memoria (se reinician al recargar). La voz usa el navegador: Chrome o Edge funcionan mejor.</footer>
+<div id="modalRoot"></div>
+
+<script>
+/* ===== CONFIGURACIÓN: edita aquí misiones, palabras y estudiantes ===== */
+const PASS = 2; // aciertos necesarios por misión (de 3)
+const LEVELS = [
+ {key:'explorador',icon:'🎧',title:'Nivel 1 – Explorador',mission:'Escucha y pronuncia',
+  activity:'Pulsa 🔊 para escuchar cada palabra y 🎤 para decirla en voz alta.',xp:20,type:'speak',
+  items:[{w:'water',ph:'/ˈwɔːtər/',es:'agua'},{w:'thursday',ph:'/ˈθɜːrzdeɪ/',es:'jueves'},{w:'beautiful',ph:'/ˈbjuːtɪfəl/',es:'hermoso'}],
+  badge:{icon:'🎧',name:'Explorador',desc:'Pronuncia tus primeras palabras.'},
+  ok:'¡Excelente! Tu pronunciación se entiende muy bien.',
+  retry:'Casi lo logras. Escucha de nuevo la palabra y repítela despacio, sílaba por sílaba.'},
+ {key:'detective',icon:'🔤',title:'Nivel 2 – Detective',mission:'Escribe sin errores',
+  activity:'Escucha la palabra y escríbela correctamente en inglés.',xp:30,type:'spell',
+  items:[{w:'school',es:'colegio'},{w:'friend',es:'amigo'},{w:'because',es:'porque'}],
+  badge:{icon:'🔤',name:'Detective',desc:'Escribe palabras sin errores.'},
+  ok:'¡Muy bien! Escribiste las palabras con la ortografía correcta.',
+  retry:'Casi lo logras. Revisa las letras y escucha otra vez cada palabra.'},
+ {key:'descifrador',icon:'🧩',title:'Nivel 3 – Descifrador',mission:'Usa el contexto',
+  activity:'Lee cada oración y elige la palabra que encaja mejor.',xp:40,type:'choice',
+  items:[{s:'It is raining, so I take an ____ .',o:['umbrella','sunglasses','ice cream'],a:0},
+         {s:'I am very tired. I want to ____ now.',o:['run','sleep','cook'],a:1},
+         {s:'My sister ____ to school by bus every day.',o:['go','goes','going'],a:1}],
+  badge:{icon:'🧩',name:'Descifrador',desc:'Entiende el contexto.'},
+  ok:'¡Gran análisis! Elegiste las palabras que tienen sentido en cada situación.',
+  retry:'Casi lo logras. Lee toda la oración y piensa qué palabra tiene sentido en esa situación.'},
+ {key:'narrador',icon:'✍️',title:'Nivel 4 – Narrador',mission:'Crea oraciones',
+  activity:'Escribe una oración completa en inglés usando la palabra indicada.',xp:50,type:'write',
+  items:[{w:'library',ctx:'Cuenta qué haces en la biblioteca.'},{w:'weekend',ctx:'Cuenta qué haces el fin de semana.'},{w:'hungry',ctx:'Di qué comes cuando tienes hambre.'}],
+  badge:{icon:'✍️',name:'Narrador',desc:'Crea oraciones correctas.'},
+  ok:'¡Gran trabajo! Tus oraciones usan bien las palabras y se entienden.',
+  retry:'Casi lo logras. Escribe una oración de 4 palabras o más, con mayúscula al inicio y punto al final.'}
+];
+const BOSS = {xp:100,words:['welcome','delicious','together','weekend'],badge:{icon:'🏆',name:'Maestro del Inglés',desc:'Supera la batalla final.'},
+ story:'Tu amigo Sam, de Londres, visita tu ciudad este fin de semana. Escríbele un mensaje en inglés (mínimo 12 palabras) usando las cuatro palabras clave.'};
+const STREAK = {icon:'🔥',name:'Racha perfecta',desc:'Acierta todo al primer intento.'};
+const XP_FIRST = 10, XP_IMPROVE = 15;
+const TOTAL = LEVELS.length + 1;
+const MAX_XP = LEVELS.reduce((s,l)=>s+l.xp,0) + BOSS.xp;
+let STUDENTS = [
+ {id:'ana',name:'Ana',team:'Equipo Big Ben',completed:[0,1,2,3],xp:140,badges:['explorador','detective','descifrador','narrador'],boss:null,tries:{}},
+ {id:'luis',name:'Luis',team:'Equipo Tower Bridge',completed:[0,1,2],xp:90,badges:['explorador','detective','descifrador'],boss:null,tries:{}},
+ {id:'maria',name:'María',team:'Equipo Hyde Park',completed:[0],xp:20,badges:['explorador'],boss:null,tries:{}}
+];
+
+/* ===== UTILIDADES ===== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const words = t => (t.toLowerCase().match(/[a-z’']+/g)||[]);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
+
+let state = {id:STUDENTS[0].id, view:'student'};
+let micOk = [], manual = [];
+const cur = () => STUDENTS.find(s=>s.id===state.id);
+
+function stats(s){
+  const done = s.completed.length + (s.boss==='superado'?1:0);
+  const pct = Math.round(done/TOTAL*100);
+  let color='red', reco='🔴 Necesita apoyo';
+  if(pct>=80){color='green';reco='🟢 Avanzar';} else if(pct>=50){color='yellow';reco='🟡 Reforzar';}
+  const n = s.completed.length; let icon,name;
+  if(n>=LEVELS.length){ if(s.boss==='superado'){icon='🏆';name='Maestro del Inglés';} else {icon='👑';name='Nivel 5 – Listo para el Jefe';} }
+  else {icon=LEVELS[n].icon;name=LEVELS[n].title;}
+  return {done,pct,color,reco,icon,name};
+}
+const unlocked = (s,i) => i===0 || s.completed.includes(i-1);
+const bossOpen = s => LEVELS.every((_,i)=>s.completed.includes(i));
+const allBadges = () => [...LEVELS.map(l=>({...l.badge,key:l.key})),{...STREAK,key:'racha'},{...BOSS.badge,key:'maestro'}];
+
+/* ===== VISTA ESTUDIANTE ===== */
+function renderStudent(){
+  const s=cur(), st=stats(s), xp=Math.min(100,Math.round(s.xp/MAX_XP*100));
+  $('liquid').style.height=xp+'%'; $('xpFill').style.width=xp+'%';
+  $('xpText').textContent=`${s.xp} / ${MAX_XP}`;
+  $('lvIcon').textContent=st.icon; $('lvName').textContent=st.name;
+  $('mCount').textContent=`${st.done} / ${TOTAL}`;
+  $('pct').textContent=st.pct+'%'; $('pFill').style.width=st.pct+'%';
+  $('pill').innerHTML=`<span class="pill ${st.color}">${st.reco}</span>`;
+  $('strip').innerHTML=allBadges().map(b=>`<div class="mini ${s.badges.includes(b.key)?'':'locked'}" title="${b.name}">${b.icon}</div>`).join('');
+  $('badgeGrid').innerHTML=allBadges().map(b=>`<div class="badge-tile ${s.badges.includes(b.key)?'':'locked'}"><div class="b-icon">${b.icon}</div><div class="b-name">${b.name}</div><div class="b-desc">${b.desc}</div></div>`).join('');
+  $('avatar').textContent=s.name[0];
+  $('meta').textContent=`${s.team} · ${st.name}`;
+  $('studentSelect').innerHTML=STUDENTS.map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${x.name}</option>`).join('');
+  renderTrail(s); renderBoss(s);
+}
+function renderTrail(s){
+  let h='';
+  LEVELS.forEach((l,i)=>{
+    const done=s.completed.includes(i), open=unlocked(s,i), c=done?'completed':open?'available':'locked';
+    h+=`<div class="node ${c}" data-i="${i}"><div class="circle">${open||done?l.icon:'🔒'}${done?'<div class="check">✓</div>':''}</div>
+    <div class="node-label">${l.title}</div><div class="node-m">“${l.mission}”</div><div class="node-xp">+${l.xp} XP</div></div>`;
+  });
+  const bo=bossOpen(s), bd=s.boss==='superado';
+  h+=`<div class="node boss ${bd?'completed':bo?'available':'locked'}" data-boss="1"><div class="circle">${bd?'🏆':bo?'👑':'🔒'}${bd?'<div class="check">✓</div>':''}</div>
+  <div class="node-label">Batalla de Jefe</div><div class="node-m">“Un mensaje para Sam”</div><div class="node-xp">+${BOSS.xp} XP</div></div>`;
+  $('trail').innerHTML=h;
+  $('trail').querySelectorAll('.node[data-i]:not(.locked)').forEach(n=>n.onclick=()=>openMission(+n.dataset.i));
+  if(bo) $('trail').querySelector('.boss').onclick=()=>$('bossWrap').scrollIntoView({behavior:'smooth'});
+}
+
+/* ===== MISIONES ===== */
+function itemsHtml(l){
+  return l.items.map((it,i)=>{
+    if(l.type==='speak') return `<div class="item"><div class="q">${it.w}<span class="ph">${it.ph}</span><span class="es">${it.es}</span></div>
+      <div class="row"><button class="btn sm" data-say="${it.w}">🔊 Escuchar</button><button class="btn sm btn-warn" data-mic="${i}" id="mb${i}">🎤 Hablar</button><span class="mic-status" id="mic${i}">Sin practicar</span></div></div>`;
+    if(l.type==='spell') return `<div class="item"><div class="q">Palabra ${i+1}: <span class="es">${it.es}</span></div>
+      <div class="row" style="flex-wrap:nowrap"><button class="btn sm" data-say="${it.w}">🔊 Escuchar</button><input type="text" id="in${i}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escríbela aquí"></div></div>`;
+    if(l.type==='choice') return `<div class="item"><div class="q">${esc(it.s)}</div>${it.o.map((o,k)=>`<label class="opt"><input type="radio" name="c${i}" value="${k}"> ${o}</label>`).join('')}</div>`;
+    return `<div class="item"><div class="q">Usa la palabra <span class="chip">${it.w}</span></div><div class="sub" style="margin:0 0 8px">${it.ctx}</div><textarea id="in${i}" spellcheck="false" placeholder="Write your sentence here…"></textarea></div>`;
+  }).join('');
+}
+function check(l){
+  return l.items.map((it,i)=>{
+    if(l.type==='speak') return !!micOk[i];
+    if(l.type==='spell') return $('in'+i).value.trim().toLowerCase()===it.w;
+    if(l.type==='choice'){const r=document.querySelector(`input[name="c${i}"]:checked`);return !!r && +r.value===it.a;}
+    const t=$('in'+i).value.trim(), ws=words(t);
+    return ws.some(x=>x.startsWith(it.w)) && ws.length>=4 && /^[A-Z]/.test(t) && /[.!?]$/.test(t);
+  });
+}
+const label=(l,it,i)=>l.type==='choice'?`Frase ${i+1}`:it.w;
+
+function openMission(idx){
+  const s=cur(), l=LEVELS[idx], done=s.completed.includes(idx);
+  micOk=[]; manual=[];
+  $('modalRoot').innerHTML=`<div class="overlay" id="overlay"><div class="modal">
+   <div class="modal-head"><div class="m-icon">${l.icon}</div><div><h3>${l.title}</h3><div class="sub">Misión: “${l.mission}”</div></div></div>
+   <div class="modal-body"><p style="margin:0"><b>Actividad:</b> ${l.activity}</p>
+   ${done?`<div class="fb success"><div class="fb-title">✅ ¡Misión superada!</div>${l.ok}</div><div class="actions"><button class="btn btn-block" id="close">Cerrar</button></div>`
+   :`${itemsHtml(l)}<div id="fbArea"></div><div class="actions"><button class="btn" id="close">Cancelar</button><button class="btn btn-primary" id="submit" style="flex:1">Comprobar respuestas</button></div>`}
+   </div></div></div>`;
+  $('overlay').onclick=e=>{if(e.target.id==='overlay')closeModal();};
+  $('close').onclick=closeModal;
+  if(!done) $('submit').onclick=()=>submitMission(idx);
+}
+function closeModal(){ $('modalRoot').innerHTML=''; try{speechSynthesis.cancel();}catch(e){} }
+$('modalRoot').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.say) say(b.dataset.say);
+  if(b.dataset.mic!==undefined) mic(+b.dataset.mic,b);
+});
+function mic(i,btn){
+  const w=LEVELS[0].items[i].w, st=$('mic'+i);
+  const ok=()=>{micOk[i]=true;st.textContent='✅ ¡Bien dicho!';st.className='mic-status ok';};
+  const man=()=>{manual[i]=true;btn.textContent='✔ Ya lo repetí';st.textContent='Repítela en voz alta y toca el botón.';st.className='mic-status';};
+  if(manual[i]) return ok();
+  if(!SR) return man();
+  const r=new SR(); r.lang='en-US'; r.maxAlternatives=3; st.textContent='🎙️ Escuchando…';
+  r.onresult=e=>{const h=[...e.results[0]].map(a=>a.transcript.toLowerCase()); if(h.some(x=>x.includes(w))) ok(); else {st.textContent='Escuché “'+h[0]+'”. Inténtalo otra vez.';st.className='mic-status bad';}};
+  r.onerror=man;
+  try{r.start();}catch(e){man();}
+}
+function submitMission(idx){
+  const s=cur(), l=LEVELS[idx], res=check(l), n=res.filter(Boolean).length;
+  s.tries[idx]=(s.tries[idx]||0)+1;
+  const list=`<ul>${res.map((r,i)=>`<li>${r?'✅':'❌'} ${label(l,l.items[i],i)}</li>`).join('')}</ul>`;
+  const area=$('fbArea');
+  if(n>=PASS){
+    let gain=l.xp, parts=[`+${l.xp} XP · misión completada`];
+    if(n===l.items.length && s.tries[idx]===1){gain+=XP_FIRST;parts.push(`+${XP_FIRST} XP · todo al primer intento`);if(!s.badges.includes('racha'))s.badges.push('racha');}
+    if(s.tries[idx]>1){gain+=XP_IMPROVE;parts.push(`+${XP_IMPROVE} XP · mejoraste tu respuesta`);}
+    s.xp+=gain; s.completed.push(idx); if(!s.badges.includes(l.key)) s.badges.push(l.key);
+    area.innerHTML=`<div class="fb success"><div class="fb-title">✅ ¡Misión superada! (${n}/${l.items.length})</div>${l.ok}${list}<div class="fb-xp">⭐ Ganaste +${gain} XP<br><span style="font-weight:600;font-size:13px">${parts.join(' · ')}</span></div></div>`;
+    document.querySelector('.actions').innerHTML=`<button class="btn btn-primary btn-block" id="cont">Continuar</button>`;
+    $('cont').onclick=()=>{closeModal();renderAll();};
+  } else {
+    area.innerHTML=`<div class="fb retry"><div class="fb-title">⚠️ Casi lo logras (${n}/${l.items.length}; necesitas ${PASS})</div>${l.retry}${list}</div>`;
+    $('submit').textContent='🔄 Intentar nuevamente'; $('submit').className='btn btn-warn'; $('submit').style.flex='1';
+  }
+}
+
+/* ===== BATALLA DE JEFE ===== */
+function renderBoss(s){
+  const w=$('bossWrap');
+  if(!bossOpen(s)){ w.innerHTML=`<div class="boss"><h2>👑 Batalla de Jefe — Bloqueada</h2><div class="boss-story">🔒 Completa las 4 misiones del mapa para desbloquearla.</div></div>`; return; }
+  const d=s.draft||'', used=s.bossInfo?s.bossInfo.used:[];
+  const chips=BOSS.words.map(x=>`<span class="chip ${used.includes(x)?'used':''}">${used.includes(x)?'✓ ':''}${x}</span>`).join('');
+  const msg={superado:'🟢 Superado — ¡Sam entendió todo y se siente muy bienvenido!',
+    proceso:`🟡 En proceso — usaste ${used.length} de 4 palabras clave. Completa las que faltan y escribe al menos 12 palabras.`,
+    mejora:'🔴 Necesita mejora — usa más palabras clave en tu mensaje y vuelve a intentarlo.'}[s.boss]||'';
+  w.innerHTML=`<div class="boss"><h2>👑 “Un mensaje para Sam”</h2><div class="boss-story">${BOSS.story}</div><div>${chips}</div>
+   ${s.boss==='superado'?`<p>🏆 ¡Superaste la Batalla de Jefe! Ganaste la insignia <b>${BOSS.badge.name}</b> y +${BOSS.xp} XP.</p><div class="boss-story" style="font-style:italic">${esc(d)}</div>`
+   :`<label class="lbl" for="bossText">Tu mensaje en inglés</label><textarea id="bossText" spellcheck="false" placeholder="Hi Sam! Welcome to…">${esc(d)}</textarea>
+   <div class="actions"><button class="btn btn-warn" id="bossSend" style="flex:1">Enviar mensaje final</button></div>`}
+   ${msg?`<div class="boss-result ${s.boss}">${msg}</div>`:''}</div>`;
+  if($('bossSend')) $('bossSend').onclick=()=>submitBoss(s);
+}
+function submitBoss(s){
+  s.draft=$('bossText').value.trim();
+  const ws=words(s.draft), used=BOSS.words.filter(x=>ws.some(y=>y.startsWith(x)));
+  s.bossInfo={used};
+  if(used.length===4 && ws.length>=12){ s.boss='superado'; s.xp+=BOSS.xp; if(!s.badges.includes('maestro')) s.badges.push('maestro'); }
+  else s.boss = used.length>=2 ? 'proceso' : 'mejora';
+  renderAll(); $('bossWrap').scrollIntoView({behavior:'smooth'});
+}
+
+/* ===== PANEL DOCENTE ===== */
+function renderTeacher(){
+  const t=STUDENTS.length, sx=STUDENTS.map(stats);
+  const avg=a=>Math.round(a.reduce((x,y)=>x+y,0)/t);
+  $('tStats').innerHTML=[[t,'Estudiantes'],[STUDENTS.filter(s=>s.xp>0).length,'Activos'],[avg(sx.map(x=>x.pct))+'%','Progreso promedio'],[avg(STUDENTS.map(s=>s.xp)),'XP promedio'],[sx.reduce((a,x)=>a+x.done,0),'Misiones completadas'],[sx.filter(x=>x.color==='red').length,'Necesitan apoyo']]
+    .map(([n,l])=>`<div class="tstat"><div class="t-num">${n}</div><div class="t-label">${l}</div></div>`).join('');
+  $('tBody').innerHTML=STUDENTS.map((s,i)=>{const x=sx[i];return `<tr><td><b>${s.name}</b></td><td>${s.team}</td><td>${x.name}</td><td>${s.xp}</td><td>${x.done}/${TOTAL}</td><td>${x.pct}%</td>
+   <td><span class="dot ${x.color}"></span>${{green:'Bien',yellow:'Regular',red:'Apoyo'}[x.color]}</td><td><span class="reco ${x.color}">${x.reco}</span></td></tr>`;}).join('');
+}
+
+/* ===== NAVEGACIÓN ===== */
+function switchView(v){
+  state.view=v;
+  $('btnStudent').classList.toggle('active',v==='student'); $('btnTeacher').classList.toggle('active',v==='teacher');
+  $('viewStudent').classList.toggle('hidden',v!=='student'); $('viewTeacher').classList.toggle('hidden',v!=='teacher');
+  $('chip').classList.toggle('hidden',v!=='student'); renderAll();
+}
+$('btnStudent').onclick=()=>switchView('student'); $('btnTeacher').onclick=()=>switchView('teacher');
+$('studentSelect').onchange=e=>{state.id=e.target.value;renderAll();};
+function renderAll(){ state.view==='student'?renderStudent():renderTeacher(); }
+renderAll();
+</script>
+</body>
+</html>
